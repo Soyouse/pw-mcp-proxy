@@ -1,0 +1,25 @@
+{
+  "_": "Data of the Rust browser-recover hook (rs/), generated from the Node hook browser-recover.js (its oracle). Patterns are JavaScript regex sources of a closed subset (literals, ., \\d, groups, |, ?, {m,n}), matched case-insensitively (ASCII), any alternative = a match. The lock patterns win over the auth ones.",
+  "tool_prefix": "mcp__browser__browser_",
+  "lock_patterns": [
+    "already in use",
+    "SingletonLock",
+    "ProcessSingleton",
+    "profile appears to be in use",
+    "appears to be in use by another",
+    "browser has disconnected",
+    "browser has been closed",
+    "Target page, context or browser has been closed",
+    "Target closed",
+    "frame (was )?detached"
+  ],
+  "lock_guidance": "🔓 NAVIGATEUR VERROUILLÉ (profil Chromium tenu par un process — SingletonLock). Tu peux te débloquer TOI-MÊME, ne demande PAS à l'humain de fermer Chrome :\n1. Appelle `restart_profile` (ou `proxy_restart_profile` s'il est renommé) avec le profil concerné (au besoin `current_profile` d'abord pour connaître le profil actif).\n2. Puis RETENTE ta commande browser_* — le verrou est alors libéré et un backend neuf est prêt.\nC'est la procédure normale : le proxy est conçu pour ça (tree-kill + respawn chirurgical, sans toucher au Chrome perso).",
+  "auth_patterns": [
+    "verification code.{0,60}(e-?mail|inbox|sent)",
+    "(sent|e-?mailed).{0,60}(verification |security |one.?time )?code",
+    "code.{0,40}(sent to|we sent|we e-?mailed).{0,40}(e-?mail|@)",
+    "check your (e-?mail|inbox).{0,60}code",
+    "(enter|saisir|entrez).{0,20}(the |le )?(\\d.?digit )?code.{0,40}(e-?mail|envoy)"
+  ],
+  "auth_guidance": "🔐 DÉFI D'AUTH (un code de vérification a été envoyé par email). Tu es une entité AUTONOME : résous-le TOI-MÊME, ne renvoie PAS l'humain vers sa boîte mail.\n1. Lis le code via le MCP gworkspace (`gworkspace_call` search_gmail_messages / get_gmail_message_content) sur le compte concerné — cherche le message le PLUS RÉCENT contenant le code.\n2. Tape le code dans le champ (browser_type) puis valide, et continue.\nNe demande à l'humain QUE si le 2e facteur est hors de portée (SMS non accessible, app authenticator physique)."
+}
