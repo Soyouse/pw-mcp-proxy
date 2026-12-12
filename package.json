@@ -9,6 +9,7 @@
     "pw-mcp-proxy": "src/index.js"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "start": "node src/index.js",
     "test": "vitest run",
     "test:pure": "vitest run --config vitest.pure.config.js",

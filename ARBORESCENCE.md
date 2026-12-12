@@ -91,11 +91,4 @@
 - `tests/typecheck-gate.test.js` — gate : `npm run typecheck` (tsc --checkJs sur `src/`) à ZÉRO erreur. Le typage a trouvé 4 défauts latents que 323 tests verts ne voyaient pas (chemins rares). ⚠️ Le faire passer = RESSERRER le type, jamais `any` ni `@ts-ignore`.
 - `tsconfig.json` — VÉRIFICATION SEULE (zéro `.ts`, zéro build, zéro emit). `include:["src"]` : un glob en ligne de commande n'est PAS développé par npm sous Windows alors qu'il l'est sous Linux ⇒ le script divergerait selon l'OS.
 - `SECURITY.md` — modèle de menace explicite : même machine, même utilisateur, AUCUNE auth par design. Dit ce qui EST une faille (sortir de la machine, spawn non demandé, fuite d'une identité vers une autre) et ce qui n'en est pas.
-- `browser-recover-texts.json` — data of the Rust `browser-recover` hook (lock and auth patterns, the two guidances), generated from the Node hook `~/.claude/hooks/browser-recover.js`, its oracle. Read by `release/pw-hooks` from the repository root.
-- `forge.conf` · `forge-linux.conf` · `rs/build-linux.sh` — the Rust workspace's only compile door (`forge build --release -q`; Linux: `forge --conf forge-linux.conf build --release -q`, target in `/dev/shm`, binary copied to `release/pw-hooks`).
-- `rs/Cargo.toml` — Rust workspace of the hooks (zero registry crate; the JavaScript semantics come by path from the sibling `vpn0-rs`).
-- `rs/crates/browser-recover/src/lib.rs` — pure decision: `responseText`, the PostToolUse and `browser_*` filters, lock over auth, the injection line (no newline). Cells: `src/tests.rs`.
-- `rs/crates/browser-recover/src/pattern.rs` — matcher of a CLOSED subset of JavaScript `/i` regexes (ASCII literals, `.`, `\d`, groups, `|`, greedy quantifiers, backtracking); a source outside the subset is a named refusal.
-- `rs/crates/browser-recover-hook/src/lib.rs` — the hook's only I/O: stdin, the data file (opened only for a PostToolUse), stdout; fail-open, our own faults told on stderr.
-- `rs/crates/pw-hooks/src/main.rs` — the ONE binary (`pw-hooks browser-recover`); an unknown command = exit 1, never 2.
-- `rs/crates/pw-hooks/tests/browser_recover_differential.rs` (+ `tests/common/mod.rs`) — the Node oracle and the binary on 100+ payloads: stdout, stderr, exit code byte-identical.
+- `.githooks/pre-commit` — personal-data gate before every commit (`assay gates`), fail-closed on the maintainer's machine; exceptions typed in `.assay-gates`. Wired by `npm install` (`prepare`).

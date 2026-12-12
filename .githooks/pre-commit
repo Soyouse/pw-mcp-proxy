@@ -1,0 +1,20 @@
+#!/bin/sh
+# Personal-data gate, BEFORE the commit exists: a leak in a public history is irreversible (clones, caches, indexes).
+# On the maintainer's machine (PERSONAL_DATA_GUARD_TERMS_FILE set) it is FAIL-CLOSED: assay or a list missing =
+# refused. A contributor without the lists is told and passes. Both lists live OUTSIDE the repository:
+#   1. PERSONAL_DATA_GUARD_TERMS_FILE: the private list, judged with every other personal-data gate;
+#   2. MCP_SWITCHBOARD_FUITES (default ~/.config/mcp-switchboard/fuites.txt): the words that must never tie this
+#      account to the maintainer's other identities (shared with the mcp-switchboard repository).
+# `assay gates` (the shared gate tool of the maintainer) never judges the account the repository is published under (public by
+# construction). A file that must keep a match is declared in `.assay-gates`, never skipped here.
+if [ -z "${PERSONAL_DATA_GUARD_TERMS_FILE:-}" ]; then
+  echo "pre-commit: no private list on this machine, personal-data gate skipped"
+  exit 0
+fi
+command -v assay >/dev/null 2>&1 || { echo "pre-commit: REFUSED: assay is missing, the personal-data gate cannot run" >&2; exit 1; }
+separation=${MCP_SWITCHBOARD_FUITES:-$HOME/.config/mcp-switchboard/fuites.txt}
+# assay may be a Windows program: it reads a Windows path (Git Bash converts arguments, not this variable).
+command -v cygpath >/dev/null 2>&1 && separation=$(cygpath -w "$separation")
+[ -s "$separation" ] || { echo "pre-commit: REFUSED: the separation list is missing ($separation)" >&2; exit 1; }
+assay gates --only email,fleet-ip,phone,iban,identity,private-word || exit 1
+PERSONAL_DATA_GUARD_TERMS_FILE=$separation assay gates --only private-word

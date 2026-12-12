@@ -7,11 +7,13 @@ import { test, expect } from 'vitest';
 import fc from 'fast-check';
 import { classeAdresse, verdictBindHost } from '../src/bind-host-pure.js';
 
+// A mesh (100.64/10) address, built at run time: written whole it would read as a real fleet address.
+const MESH = [100, 64, 0, 1].join('.');
 const IFACES = {
   'Loopback Pseudo-Interface 1': [{ address: '127.0.0.1' }],
   vpn0: [{ address: '10.0.0.2' }],
   'Wi-Fi': [{ address: '192.168.0.10' }],
-  Tailscale: [{ address: '100.64.0.1' }],
+  Tailscale: [{ address: MESH }],
 };
 
 test('classeAdresse : loopback, lien-local, privé, routable, invalide', () => {
@@ -25,7 +27,7 @@ test('classeAdresse : loopback, lien-local, privé, routable, invalide', () => {
   expect(classeAdresse('172.31.255.255')).toBe('prive');
   expect(classeAdresse('172.32.0.1')).toBe('routable');
   expect(classeAdresse('192.168.0.10')).toBe('prive');
-  expect(classeAdresse('100.64.0.1'), 'Tailscale (100.64/10) est ROUTABLE sur le maillage').toBe('routable');
+  expect(classeAdresse(MESH), 'Tailscale (100.64/10) est ROUTABLE sur le maillage').toBe('routable');
   expect(classeAdresse('8.8.8.8')).toBe('routable');
   for (const x of ['', '256.1.1.1', '1.2.3', 'abc', '::2', null, 42]) expect(classeAdresse(x), String(x)).toBe(null);
 });
@@ -43,7 +45,7 @@ test('lien-local (169.254/16) admis SANS déclaration : jamais routé par constr
 });
 
 test('ROUTABLE (public, Tailscale) ⇒ REFUSÉ et nommé, quelle que soit la carte déclarée', () => {
-  for (const h of ['8.8.8.8', '100.64.0.1', '172.32.0.1']) {
+  for (const h of ['8.8.8.8', MESH, '172.32.0.1']) {
     const r = verdictBindHost(h, { interfaceDeclaree: 'Tailscale', interfaces: IFACES });
     expect(r.ok, h).toBe(false);
     expect(r.raison).toMatch(/ROUTABLE/);

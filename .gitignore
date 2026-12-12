@@ -25,6 +25,3 @@ profiles.*.bak.json
 # Souvenir de handshake (src/handshake-cache.js) : etat local regenere, jamais versionne
 handshake-cache.json
 handshake-cache.json.*.tmp
-
-# Rust port: the installed binary (rs/, forge)
-/release/
